@@ -16,12 +16,28 @@ jobs:
         with:
           node-version: 24.18.0
           cache: npm
-      - name: Install dependencies
-        run: npm ci
+
+      # better-sqlite3 is a server-only native dependency used by the Next.js
+      # runtime. The Windows Electron client only loads the open REST API over
+      # HTTP and never touches SQLite, so we:
+      #   1. Install without running install scripts (no automatic rebuild).
+      #   2. Manually rebuild better-sqlite3 against Node 24.x (not against
+      #      Electron's V8 headers, which broke in Electron 44 / V8 13).
+      #   3. Delete node_modules/better-sqlite3 before running electron-builder
+      #      so the native module never enters the packaged Electron app.
+      - name: Install dependencies (skip install scripts)
+        run: npm ci --ignore-scripts
+
+      - name: Rebuild better-sqlite3 against Node 24.x
+        run: npm rebuild better-sqlite3 --build-from-source
+
       - name: Build NSIS installer
         env:
           DAM_SERVER_URL: ${{ vars.DAM_SERVER_URL || 'http://localhost:3580' }}
-        run: npm run package:windows
+        run: |
+          Remove-Item -Recurse -Force node_modules/better-sqlite3 -ErrorAction SilentlyContinue
+          npm run package:windows
+
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
