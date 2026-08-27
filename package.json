@@ -24,7 +24,7 @@
     "cap:open:android": "cap open android",
     "cap:open:ios": "cap open ios",
     "package:android": "npm run cap:sync:android && cd android && ./gradlew assembleDebug",
-    "package:windows": "electron-builder --win nsis",
+    "package:windows": "electron-builder --win nsis --publish never",
     "package:ios:simulator": "npm run cap:sync:ios && xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO"
   },
   "dependencies": {
