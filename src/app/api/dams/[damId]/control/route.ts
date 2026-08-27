@@ -3,7 +3,7 @@ import { getDamwatchRuntime } from '@/lib/damwatch/runtime';
 import type { DamAction } from '@/lib/damwatch/types';
 import { DamNotFoundError } from '@/lib/damwatch/validation';
 
-type RouteContext = { params: { damId: string } };
+type RouteContext = { params: Promise<{ damId: string }> };
 
 export function OPTIONS(): Response {
   return optionsResponse();
@@ -11,13 +11,14 @@ export function OPTIONS(): Response {
 
 export async function POST(request: Request, context: RouteContext): Promise<Response> {
   try {
+    const { damId } = await context.params;
     const body = await readJson(request);
     const action = body.action;
     if (action !== 'open' && action !== 'close' && action !== 'automatic') {
       return fail('VALIDATION_ERROR', 'Action must be open, close, or automatic.', 422);
     }
     const result = await getDamwatchRuntime().service.controlDam(
-      context.params.damId,
+      damId,
       action as DamAction,
       body.confirm === true,
     );

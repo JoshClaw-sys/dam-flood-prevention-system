@@ -6,7 +6,7 @@
 
 **Architecture:** A standalone Next.js application owns the REST API, SQLite persistence, controller polling, thresholds, command confirmation, audit records, history, and statistics. Browser and packaged clients only call the open API; no client contains hardware polling or control logic. A separate worker process runs the four-second polling loop against enabled controllers.
 
-**Tech Stack:** Next.js 14 App Router, React 18, TypeScript, better-sqlite3 with SQLite WAL, Vitest, Capacitor 6 Android/iOS shells, Electron + Electron Builder, GitHub Actions for Windows and unsigned iOS simulator packaging.
+**Tech Stack:** Next.js 16 App Router, React 18, TypeScript, better-sqlite3 with SQLite WAL, Vitest 3, Capacitor 7 Android/iOS shells, Electron + Electron Builder, GitHub Actions for Windows and unsigned iOS simulator packaging.
 
 ## Global Constraints
 

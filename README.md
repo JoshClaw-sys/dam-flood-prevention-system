@@ -118,7 +118,7 @@ Android debug package:
 ```bash
 export ANDROID_HOME=/path/to/android-sdk
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export JAVA_HOME=/path/to/jdk-17
+export JAVA_HOME=/path/to/jdk-21
 npm run package:android
 ```
 

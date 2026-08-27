@@ -330,15 +330,18 @@ export class DamRepository {
     `).run(input);
   }
 
-  getWorkerHeartbeat(workerId = 'damwatch-worker'): WorkerHeartbeat | null {
-    const row = this.database.prepare('SELECT * FROM worker_heartbeats WHERE worker_id = ?').get(workerId) as {
+  getWorkerHeartbeat(workerId?: string): WorkerHeartbeat | null {
+    const row = workerId === undefined
+      ? this.database.prepare('SELECT * FROM worker_heartbeats ORDER BY heartbeat_at DESC LIMIT 1').get()
+      : this.database.prepare('SELECT * FROM worker_heartbeats WHERE worker_id = ?').get(workerId) as unknown;
+    const typedRow = row as {
       worker_id: string; started_at: string | null; heartbeat_at: string | null; phase: WorkerHeartbeat['phase'];
       last_poll_at: string | null; last_error: string | null;
     } | undefined;
-    if (!row) return null;
+    if (!typedRow) return null;
     return {
-      workerId: row.worker_id, startedAt: row.started_at, heartbeatAt: row.heartbeat_at,
-      phase: row.phase, lastPollAt: row.last_poll_at, lastError: row.last_error,
+      workerId: typedRow.worker_id, startedAt: typedRow.started_at, heartbeatAt: typedRow.heartbeat_at,
+      phase: typedRow.phase, lastPollAt: typedRow.last_poll_at, lastError: typedRow.last_error,
     };
   }
 

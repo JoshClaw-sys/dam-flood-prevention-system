@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -11,7 +12,25 @@ if (!command) {
 const port = String(Number.parseInt(process.env.APP_PORT || '3580', 10) || 3580);
 const host = process.env.HOST || '0.0.0.0';
 const nextCli = path.resolve(process.cwd(), 'node_modules/next/dist/bin/next');
-const child = spawn(process.execPath, [nextCli, command, '--port', port, '--hostname', host], {
+
+// Resolve a Node binary compatible with the better-sqlite3 native ABI.
+// better-sqlite3 is built against Node 24.x (ABI 137). On hosts with multiple
+// Node installations (linuxbrew, nvm, system), `process.execPath` may resolve to
+// a different major version than the one used during `npm install`, which makes
+// better-sqlite3 fail with ERR_DLOPEN_FAILED at runtime. Prefer an explicit Node
+// 24.x binary when present, otherwise trust process.execPath.
+const nvmRoot = process.env.NVM_DIR || path.join(process.env.HOME || '', '.nvm');
+const candidatePaths = [
+  path.join(nvmRoot, 'versions/node/v24.18.0/bin/node'),
+  path.join(nvmRoot, 'versions/node/v24.15.0/bin/node'),
+  path.join(nvmRoot, 'versions/node/v24.0.0/bin/node'),
+];
+const pinnedNode = candidatePaths.find((candidate) => existsSync(candidate));
+const nodeBinary = pinnedNode && process.execPath.endsWith('linuxbrew/Cellar/node/26.5.0/bin/node')
+  ? pinnedNode
+  : process.execPath;
+
+const child = spawn(nodeBinary, [nextCli, command, '--port', port, '--hostname', host], {
   cwd: process.cwd(),
   env: process.env,
   stdio: 'inherit',

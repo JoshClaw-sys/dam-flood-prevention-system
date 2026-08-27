@@ -86,6 +86,19 @@ describe('DamwatchService', () => {
     expect(repository.recordCommand).not.toHaveBeenCalled();
   });
 
+  it('allows a configured but disabled dam to run a read-only controller test', async () => {
+    const repository = makeRepository();
+    vi.mocked(repository.getDam).mockReturnValue({ ...dam, enabled: false });
+    const controller = makeController(makeStatus({ gateState: 'open' }));
+    const service = new DamwatchService(repository, () => controller);
+
+    const result = await service.testController(dam.id);
+
+    expect(result.status.gateState).toBe('open');
+    expect(controller.readStatus).toHaveBeenCalledTimes(1);
+    expect(controller.sendCommand).not.toHaveBeenCalled();
+  });
+
   it('rejects unconfirmed manual open and close actions', async () => {
     const repository = makeRepository();
     const controller = makeController(makeStatus());
@@ -94,6 +107,12 @@ describe('DamwatchService', () => {
     await expect(service.controlDam(dam.id, 'open', false)).rejects.toMatchObject({ code: 'CONFIRMATION_REQUIRED' });
     await expect(service.controlDam(dam.id, 'close', false)).rejects.toMatchObject({ code: 'CONFIRMATION_REQUIRED' });
     expect(controller.sendCommand).not.toHaveBeenCalled();
+    expect(repository.recordCommand).toHaveBeenCalledTimes(2);
+    expect(repository.recordCommand).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'open',
+      transportStatus: 'failed',
+      confirmationStatus: 'rejected',
+    }));
   });
 
   it('confirms a command only after the follow-up status agrees', async () => {

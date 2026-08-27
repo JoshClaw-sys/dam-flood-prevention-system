@@ -85,4 +85,21 @@ describe('DamRepository', () => {
 
     expect(repository.listCommands(dam.id)).toHaveLength(0);
   });
+
+  it('returns the latest worker heartbeat when no worker id is specified', () => {
+    const repository = createRepository();
+    repository.recordWorkerHeartbeat({
+      workerId: 'custom-worker',
+      startedAt: '2026-08-27T00:00:00.000Z',
+      heartbeatAt: '2026-08-27T00:00:02.000Z',
+      phase: 'running',
+      lastPollAt: '2026-08-27T00:00:01.000Z',
+      lastError: null,
+    });
+
+    expect(repository.getWorkerHeartbeat()).toMatchObject({
+      workerId: 'custom-worker',
+      phase: 'running',
+    });
+  });
 });

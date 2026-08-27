@@ -112,7 +112,7 @@ export class DamwatchService {
 
   async testController(damId: string): Promise<ControllerTestResult> {
     const dam = this.getDam(damId);
-    const controller = this.requireController(dam);
+    const controller = this.requireConfiguredController(dam);
     const testedAt = new Date().toISOString();
     const status = await controller.readStatus();
     return { dam: this.getDam(damId), status, testedAt };
@@ -121,6 +121,16 @@ export class DamwatchService {
   async controlDam(damId: string, action: DamAction, confirm: boolean): Promise<ControlResult> {
     const dam = this.getDam(damId);
     if ((action === 'open' || action === 'close') && confirm !== true) {
+      this.repository.recordCommand({
+        damId,
+        action,
+        requestedAt: new Date().toISOString(),
+        transportStatus: 'failed',
+        confirmationStatus: 'rejected',
+        message: `Manual ${action} requires explicit confirmation.`,
+        verifiedAt: null,
+        followUpStatus: null,
+      });
       throw new DamServiceError(
         `Manual ${action} requires explicit confirmation.`,
         'CONFIRMATION_REQUIRED',
@@ -221,6 +231,10 @@ export class DamwatchService {
     if (!dam.enabled) {
       throw new DamServiceError('Enable this dam before connecting to its controller.', 'DAM_DISABLED', 409);
     }
+    return this.requireConfiguredController(dam);
+  }
+
+  private requireConfiguredController(dam: DamRecord): DamController {
     if (!dam.controllerUrl) {
       throw new DamServiceError('Configure a controller URL before connecting to this dam.', 'CONTROLLER_NOT_CONFIGURED', 422);
     }

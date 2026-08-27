@@ -8,7 +8,6 @@ type DamwatchRuntime = {
 };
 
 declare global {
-  // eslint-disable-next-line no-var
   var __damFloodRuntime: DamwatchRuntime | undefined;
 }
 

@@ -145,6 +145,7 @@ export default function DamDashboard() {
   const loadDashboard = useCallback(async () => {
     setRefreshing(true);
     try {
+      const previousSelectedDamId = selectedDamId;
       const { dams: nextDams } = await api<DamsResult>('/api/dams');
       setDams(nextDams);
       const currentId = selectedDamId && nextDams.some((dam) => dam.id === selectedDamId)
@@ -158,6 +159,8 @@ export default function DamDashboard() {
         setHistory(emptyHistory());
         setEvents([]);
         setStats(emptyStats());
+        setForm(EMPTY_FORM);
+        setEditingNew(false);
         setLastRefresh(new Date().toISOString());
         setError('');
         return;
@@ -174,6 +177,11 @@ export default function DamDashboard() {
       setHistory(nextHistory);
       setEvents(nextEvents.events);
       setStats(nextStats);
+      if (currentId !== previousSelectedDamId) {
+        setForm(formFromDam(detail.dam));
+        setEditingNew(false);
+        setConfigurationMessage('');
+      }
       setError('');
       setLastRefresh(new Date().toISOString());
     } catch (loadError) {
@@ -185,16 +193,13 @@ export default function DamDashboard() {
   }, [selectedDamId]);
 
   useEffect(() => {
-    void loadDashboard();
+    const initialLoad = window.setTimeout(() => { void loadDashboard(); }, 0);
     const timer = window.setInterval(() => { void loadDashboard(); }, 5000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(initialLoad);
+      window.clearInterval(timer);
+    };
   }, [loadDashboard]);
-
-  useEffect(() => {
-    setForm(formFromDam(selectedDam));
-    setEditingNew(false);
-    setConfigurationMessage('');
-  }, [selectedDam]);
 
   const riskLabel = useMemo(() => riskForStatus(status), [status]);
   const thresholdState = status?.thresholds.find((marker) => marker.active && marker.severity === 'critical')
@@ -511,5 +516,3 @@ export const __dashboardContract = {
   pollIntervalMs: 5000,
   hardwarePolling: 'server-only',
 };
-
-

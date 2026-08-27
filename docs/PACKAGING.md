@@ -21,13 +21,13 @@ Project: `android/`
 Local build requirements:
 
 - Android SDK with a compatible platform/build tools;
-- JDK 17 or newer compatible with the generated Capacitor/AGP project;
+- JDK 21 or newer (required by Capacitor 7 and the generated AGP project);
 - the Gradle wrapper under `android/gradlew`.
 
 ```bash
 export ANDROID_HOME=/path/to/android-sdk
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export JAVA_HOME=/path/to/jdk-17
+export JAVA_HOME=/path/to/jdk-21
 DAM_SERVER_URL=http://192.168.1.10:3580 npx cap sync android
 cd android && ./gradlew assembleDebug --no-daemon
 ```

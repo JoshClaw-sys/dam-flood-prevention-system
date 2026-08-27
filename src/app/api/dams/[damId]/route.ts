@@ -2,7 +2,7 @@ import { fail, ok, optionsResponse, readJson } from '@/lib/http';
 import { getDamwatchRuntime } from '@/lib/damwatch/runtime';
 import { DamNotFoundError, DamValidationError } from '@/lib/damwatch/validation';
 
-type RouteContext = { params: { damId: string } };
+type RouteContext = { params: Promise<{ damId: string }> };
 
 export function OPTIONS(): Response {
   return optionsResponse();
@@ -10,7 +10,8 @@ export function OPTIONS(): Response {
 
 export async function GET(_request: Request, context: RouteContext): Promise<Response> {
   try {
-    const dam = getDamwatchRuntime().service.getDam(context.params.damId);
+    const { damId } = await context.params;
+    const dam = getDamwatchRuntime().service.getDam(damId);
     return ok({ dam, status: dam.lastStatus });
   } catch (error) {
     return routeError(error);
@@ -19,8 +20,9 @@ export async function GET(_request: Request, context: RouteContext): Promise<Res
 
 export async function PATCH(request: Request, context: RouteContext): Promise<Response> {
   try {
+    const { damId } = await context.params;
     const input = await readJson(request);
-    return ok({ dam: getDamwatchRuntime().service.updateDam(context.params.damId, input) });
+    return ok({ dam: getDamwatchRuntime().service.updateDam(damId, input) });
   } catch (error) {
     if (error instanceof DamValidationError) return fail(error.code, error.message, 422);
     if (error instanceof Error && error.name === 'HttpInputError') return fail('INVALID_JSON', error.message, 400);
@@ -30,7 +32,8 @@ export async function PATCH(request: Request, context: RouteContext): Promise<Re
 
 export async function DELETE(_request: Request, context: RouteContext): Promise<Response> {
   try {
-    getDamwatchRuntime().service.deleteDam(context.params.damId);
+    const { damId } = await context.params;
+    getDamwatchRuntime().service.deleteDam(damId);
     return ok({ deleted: true });
   } catch (error) {
     return routeError(error);
