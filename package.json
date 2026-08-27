@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "description": "Open dam monitoring and flood-prevention control center",
+  "author": "JoshClaw",
+  "license": "UNLICENSED",
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "node scripts/run-next.mjs dev",
@@ -26,21 +28,21 @@
     "package:ios:simulator": "npm run cap:sync:ios && xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO"
   },
   "dependencies": {
-    "@capacitor/android": "7.6.8",
     "@capacitor/core": "7.6.8",
     "@capacitor/ios": "7.6.8",
     "better-sqlite3": "11.10.0",
-    "electron": "44.0.0",
     "next": "16.3.3",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
   "devDependencies": {
+    "@capacitor/android": "7.6.8",
     "@capacitor/cli": "7.6.8",
     "@types/better-sqlite3": "7.6.12",
     "@types/node": "22.10.2",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
+    "electron": "44.0.0",
     "electron-builder": "26.15.7",
     "eslint": "9.39.5",
     "eslint-config-next": "16.3.3",

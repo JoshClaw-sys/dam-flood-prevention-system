@@ -12,9 +12,11 @@ describe('packaging boundaries', () => {
 
     expect(packageJson.productName ?? (packageJson.build as Record<string, unknown>).productName).toBeTruthy();
     expect(dependencies['@capacitor/core']).toBe('7.6.8');
-    expect(dependencies['@capacitor/android']).toBe('7.6.8');
+    expect(devDependencies['@capacitor/android']).toBe('7.6.8');
     expect(dependencies['@capacitor/ios']).toBe('7.6.8');
     expect(devDependencies['@capacitor/cli']).toBe('7.6.8');
+    expect(devDependencies.electron).toBe('44.0.0');
+    expect(devDependencies['electron-builder']).toBe('26.15.7');
     expect(devDependencies.tsx).toBe('4.23.12');
     expect(capacitor).toContain('com.joshclaw.damflood');
     expect(capacitor).toContain('DAM_SERVER_URL');
