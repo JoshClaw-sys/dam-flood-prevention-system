@@ -1,0 +1,76 @@
+{
+  "name": "dam-flood-prevention-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open dam monitoring and flood-prevention control center",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "node scripts/run-next.mjs dev",
+    "dev:worker": "tsx scripts/worker.ts",
+    "build": "next build",
+    "start": "node scripts/run-next.mjs start",
+    "worker": "tsx scripts/worker.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "next lint",
+    "verify": "node scripts/verify-project.mjs",
+    "cap:add:android": "cap add android",
+    "cap:add:ios": "cap add ios",
+    "cap:sync": "cap sync",
+    "cap:sync:android": "cap sync android",
+    "cap:sync:ios": "cap sync ios",
+    "cap:open:android": "cap open android",
+    "cap:open:ios": "cap open ios",
+    "package:android": "npm run cap:sync:android && cd android && ./gradlew assembleDebug",
+    "package:windows": "electron-builder --win nsis",
+    "package:ios:simulator": "npm run cap:sync:ios && xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1",
+    "@capacitor/ios": "6.2.1",
+    "better-sqlite3": "11.10.0",
+    "electron": "31.7.7",
+    "next": "14.2.18",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1",
+    "@types/better-sqlite3": "7.6.12",
+    "@types/node": "22.10.2",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "electron-builder": "26.15.7",
+    "eslint": "8.57.1",
+    "eslint-config-next": "14.2.18",
+    "tsx": "4.19.2",
+    "typescript": "5.6.3",
+    "vitest": "2.1.9"
+  },
+  "build": {
+    "appId": "com.joshclaw.damflood",
+    "productName": "Dam Flood Prevention System",
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "artifacts/windows"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Dam-Flood-Prevention-System-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
+  }
+}

@@ -1,0 +1,40 @@
+name: Package iOS simulator
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  ios-simulator:
+    runs-on: macos-14
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Sync Capacitor iOS project
+        env:
+          DAM_SERVER_URL: ${{ vars.DAM_SERVER_URL || 'http://localhost:3580' }}
+        run: npx cap sync ios
+      - name: Build unsigned simulator app
+        run: >-
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App
+          -sdk iphonesimulator -configuration Debug
+          -derivedDataPath ios/App/DerivedData
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+      - name: Zip simulator app
+        run: |
+          mkdir -p artifacts/ios
+          ditto -c -k --sequesterRsrc --keepParent ios/App/DerivedData/Build/Products/Debug-iphonesimulator/App.app artifacts/ios/Dam-Flood-Prevention-System-Simulator.app.zip
+      - name: Upload simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: dam-flood-prevention-ios-simulator
+          path: artifacts/ios/Dam-Flood-Prevention-System-Simulator.app.zip
+          if-no-files-found: error

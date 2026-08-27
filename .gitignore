@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.local
+.DS_Store
+artifacts/windows/*.exe
+artifacts/windows/*.blockmap
+artifacts/android/*.apk
+artifacts/ios/*.app
+android/local.properties
+ios/App/Pods/
+coverage/
+*.tsbuildinfo
+
+# Capacitor generated caches
+android/.gradle/
+android/app/build/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+ios/App/DerivedData/
