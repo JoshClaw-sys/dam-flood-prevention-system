@@ -55,8 +55,11 @@
     "productName": "Dam Flood Prevention System",
     "files": [
       "electron/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/better-sqlite3/**"
     ],
+    "extraResources": [],
+    "asarUnpack": [],
     "directories": {
       "output": "artifacts/windows"
     },
@@ -75,6 +78,8 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false
-    }
+    },
+    "electronVersion": "44.0.0",
+    "nodeGypRebuild": false
   }
 }
