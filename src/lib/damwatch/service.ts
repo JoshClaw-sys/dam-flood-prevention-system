@@ -86,8 +86,7 @@ export class DamwatchService {
   ) {}
 
   listDams(): DamRecord[] {
-    const dams = this.repository.listDams();
-    return dams.length > 0 ? dams : [this.repository.ensureDefaultDam()];
+    return this.repository.listDams();
   }
 
   getDam(damId: string): DamRecord {

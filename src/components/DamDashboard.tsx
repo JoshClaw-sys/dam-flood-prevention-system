@@ -377,6 +377,35 @@ export default function DamDashboard() {
       {loading && <div className="notice notice-info" role="status">Loading monitoring data from the open API…</div>}
       {error && <div className="notice notice-error" role="alert"><strong>Connection issue</strong><span>{error}</span></div>}
 
+      {dams.length === 0 && !loading && (
+        <section className="empty-state card" role="status" aria-live="polite">
+          <div className="empty-state-icon" aria-hidden="true">◇</div>
+          <p className="eyebrow">No dam connected</p>
+          <h2>Add a controller to begin monitoring</h2>
+          <p className="empty-state-copy">
+            All values, alerts, and gate controls are read live from your configured dam controller.
+            The dashboard is empty until you add at least one controller endpoint in <strong>Dam settings</strong>.
+            Nothing on this page is mock data — every reading you see comes from a real controller polled by the server worker.
+          </p>
+          <ul className="empty-state-list">
+            <li>Water level, gate, mode, and connection state are <strong>—</strong> until a dam is configured.</li>
+            <li>Alerts and audit events are <strong>empty</strong> until the worker records a real sample.</li>
+            <li>Gate controls are <strong>disabled</strong> until a reachable controller is added.</li>
+          </ul>
+          <div className="empty-state-actions">
+            <button className="button button-primary" type="button" onClick={beginNewDam}>
+              <span aria-hidden="true">＋</span> Add your first dam
+            </button>
+            <button className="button button-secondary" type="button" onClick={() => void loadDashboard()} disabled={refreshing}>
+              <span aria-hidden="true">↻</span> {refreshing ? 'Refreshing' : 'Re-check'}
+            </button>
+          </div>
+          <p className="empty-state-footnote">
+            Live data updates every 5 seconds once a controller is configured.
+          </p>
+        </section>
+      )}
+
       <div className="dashboard-layout">
         <div className="main-column">
           <div className="overview-grid">

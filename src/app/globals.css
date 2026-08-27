@@ -413,6 +413,80 @@ h2 {
   color: #924242;
 }
 
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: min(1320px, calc(100% - 48px));
+  margin: 24px auto 0;
+  padding: 36px 36px 32px;
+  border: 1px dashed var(--line-strong);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-subtle) 100%);
+  text-align: left;
+}
+
+.empty-state-icon {
+  font-size: 2.4rem;
+  color: var(--blue);
+  line-height: 1;
+}
+
+.empty-state h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--ink);
+}
+
+.empty-state .eyebrow {
+  margin: 0;
+  color: var(--blue);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+
+.empty-state-copy {
+  margin: 0;
+  max-width: 640px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.empty-state-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.empty-state-list li::marker {
+  color: var(--blue);
+}
+
+.empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.empty-state-footnote {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 720px) {
+  .empty-state {
+    padding: 28px 22px 26px;
+    width: calc(100% - 32px);
+  }
+}
+
 .dashboard-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.75fr) minmax(310px, 0.85fr);
